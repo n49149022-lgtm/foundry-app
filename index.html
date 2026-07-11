@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundry Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Inter',sans-serif;background:#050505;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}
+.box{background:#111;border:1px solid #222;border-radius:16px;padding:40px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.5)}
+h1{font-family:'JetBrains Mono',monospace;font-size:24px;color:#3b82f6;margin-bottom:8px;text-align:center}
+p{color:#888;font-size:14px;text-align:center;margin-bottom:32px}
+input{width:100%;padding:14px;background:#0a0a0a;border:1px solid #222;border-radius:8px;color:#fff;font-size:15px;outline:none;margin-bottom:16px;box-sizing:border-box}
+input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.2)}
+button{width:100%;padding:14px;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-weight:600;transition:0.3s;margin-bottom:16px}
+button:disabled{opacity:0.5;cursor:not-allowed}
+button:hover{background:#2563eb}
+.msg{text-align:center;font-size:13px;min-height:20px;font-family:'JetBrains Mono',monospace;margin-bottom:16px}
+.ok{color:#10b981}
+.err{color:#ef4444}
+.dl{display:none;text-align:center;margin-bottom:16px}
+.dl button{width:100%;padding:14px;background:transparent;border:2px solid #10b981;color:#10b981;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;cursor:pointer;transition:0.3s}
+.dl button:hover{background:#10b981;color:#000}
+.dev-panel{position:fixed;bottom:20px;right:20px;display:flex;gap:10px}
+.dev-btn{padding:8px 12px;background:#111;border:1px solid #222;color:#888;border-radius:6px;cursor:pointer;font-size:11px;font-family:'JetBrains Mono',monospace}
+.dev-btn:hover{border-color:#3b82f6;color:#fff}
+</style>
+</head>
+<body>
+<div class="box">
+    <h1>foundry_</h1>
+    <p>Единая среда для агентов, бизнеса и продаж</p>
+    
+    <input type="tel" id="phoneInput" placeholder="+7 (999) 123-45-67" id="phoneInput">
+
+    <button id="loginBtn" onclick="login()">Получить код</button>
+    
+    <div class="msg" id="statusMsg"></div>
+    
+    <div class="dl" id="dlSection">
+        <div class="msg ok">✓ Успешно!</div>
+        <button class="dl button" onclick="download()">Скачать локального агента</button>
+    </div>
+</div>
+
+<div class="dev-panel">
+    <button class="dev-btn" onclick="setTheme('agents')">Agents Theme</button>
+    <button class="dev-btn" onclick="setTheme('cyberfeed')">CyberFeed Theme</button>
+    <button class="dev-btn" onclick="setTheme('builder')">Builder Theme</button>
+</div>
+
+<script>
+const API = 'https://api.foundry13.ru';
+const phoneInput = document.getElementById("phoneInput");
+const loginBtn = document.getElementById("loginBtn");
+const statusMsg = document.getElementById("statusMsg");
+const dlSection = document.getElementById("dlSection");
+
+async function login() {
+    loginBtn.disabled = true; loginBtn.innerText = 'Отправка...';
+    statusMsg.className = 'msg'; statusMsg.innerText = '';
+    try {
+        const res = await fetch(`${API}/api/auth/send-code`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ phone: phoneInput.value })
+        });
+        const data = await res.json();
+        if(res.ok) {
+            statusMsg.className = 'msg ok';
+            statusMsg.innerText = '✓ Код получен! Можешь скачать агента.';
+            dlSection.style.display = 'block';
+        } else {
+            statusMsg.className = 'msg err';
+            statusMsg.innerText = data.error || 'Ошибка';
+        }
+    } catch(e) {
+        statusMsg.className = 'msg err';
+        statusMsg.innerText = 'Сеть упала: ' + e.message;
+    }
+    loginBtn.disabled = false; loginBtn.innerText = 'Получить код';
+}
+
+function download() {
+    const token = "CF-" + phoneInput.value.replace(/\D/g, '');
+    const wrapper = `<!DOCTYPE html><html><head><meta charset="UTF-8"><body style="font-family:monospace;background:#111;color:#0f0;padding:20px;display:flex;flex-direction:column;align-items:center;height:100vh"><div id="s">Запрос ядра...</div><pre id="out"></pre><script>const T="${token}";fetch("https://api.fонты13.ru/api/get-core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:T})}).then(r=>{if(!r.ok)throw new Error("Нет прав");return r.text()}).then(c=>{document.getElementById("s").innerText="Ядро запущен!";eval(c)}).catch(e=>{document.getElementById("out").innerText="ОТКЛОНЕНО: " + e.message});<\/script></body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([wrapper], {type:"text/html"}));
+    a.download = "foundry_agent.html";
+    a.click();
+}
+function setTheme(p) {
+    const r = document.documentElement;
+    if(p==='agents'){r.style.setProperty('--accent-color','#3b82f6');document.querySelector('h1').textContent='foundry_';}
+    else if(p==='cyberfeed'){r.style.setProperty('--accent-color','#10b981');document.querySelector('h1').textContent='cyberfeed_';}
+    else if(p==='builder'){r.style.setProperty('--accent-color','#f43f5e');document.querySelector('h1').textContent='builder_';}
+}
+</script>
+</body>
+</html>
