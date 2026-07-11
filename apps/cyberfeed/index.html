@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+п»ї<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -19,18 +19,17 @@
 <body>
     <div class="box">
         <h2>// PARTNER_MODULE</h2>
-        <div class="status" id="status">Инициализация соединения с Cloudflare Worker...</div>
+        <div class="status" id="status">РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ СЃРѕРµРґРёРЅРµРЅРёСЏ СЃ Cloudflare Worker...</div>
         <div class="link-box" id="linkBox" style="display:none;" onclick="copyLink()"></div>
-        <button id="copyBtn" style="display:none;" onclick="copyLink()">СКОПИРОВАТЬ ССЫЛКУ</button>
+        <button id="copyBtn" style="display:none;" onclick="copyLink()">РЎРљРћРџРР РћР’РђРўР¬ РЎРЎР«Р›РљРЈ</button>
     </div>
     <script>
         const API_URL = 'https://api.foundry13.ru';
-        // В реальной системе здесь будет ID из системы авторизации
         const testUserId = crypto.randomUUID(); 
 
         async function initPartner() {
             try {
-                const res = await fetch(`${API_URL}/api/partner/init`, {
+                const res = await fetch(API_URL + '/api/partner/init', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ user_id: testUserId })
@@ -42,20 +41,20 @@
                     document.getElementById('linkBox').innerText = fullLink;
                     document.getElementById('linkBox').style.display = 'block';
                     document.getElementById('copyBtn').style.display = 'block';
-                    document.getElementById('status').innerText = `[SYS] Модуль активен. Тестовый ID: ${testUserId.slice(0,8)}`;
+                    document.getElementById('status').innerText = '[SYS] РњРѕРґСѓР»СЊ Р°РєС‚РёРІРµРЅ. РўРµСЃС‚РѕРІС‹Р№ ID: ' + testUserId.slice(0,8);
                 } else {
                     document.getElementById('status').innerText = '[ERR] ' + data.error;
                 }
             } catch(e) {
-                document.getElementById('status').innerText = '[ERR] Сеть: ' + e.message;
+                document.getElementById('status').innerText = '[ERR] РЎРµС‚СЊ: ' + e.message;
             }
         }
 
         function copyLink() {
             const text = document.getElementById('linkBox').innerText;
             navigator.clipboard.writeText(text);
-            document.getElementById('copyBtn').innerText = 'СКОПИРОВАНО!';
-            setTimeout(() => document.getElementById('copyBtn').innerText = 'СКОПИРОВАТЬ ССЫЛКУ', 2000);
+            document.getElementById('copyBtn').innerText = 'РЎРљРћРџРР РћР’РђРќРћ!';
+            setTimeout(() => document.getElementById('copyBtn').innerText = 'РЎРљРћРџРР РћР’РђРўР¬ РЎРЎР«Р›РљРЈ', 2000);
         }
 
         initPartner();
